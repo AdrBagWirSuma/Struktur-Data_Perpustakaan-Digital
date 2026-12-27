@@ -1,94 +1,54 @@
 package service;
 
-import adt.SingleLinkedList;
+import entitas.Anggota;
 import entitas.Buku;
 import entitas.Reservasi;
 import kontrak.IAntrean;
+import kontrak.IRepositoryAnggota;
 import kontrak.IRepositoryBuku;
 
-/** Mengatur antrean reservasi dan daftar reservasi yang sudah disetujui. */
-public class ReservasiService implements ReservasiService.Aturan {
-
-    /** Kontrak kecil yang dibutuhkan PeminjamanService. */
-    public interface Aturan {
-        boolean bolehPinjam(String kodeBuku, String idAnggota);
-        void selesaiDisetujui(String kodeBuku, String idAnggota);
-    }
-
+/**
+ * Mengatur pendaftaran antrean reservasi.
+ * Persetujuan dan penolakan reservasi ada di VerifikasiService (tugas Ketua).
+ */
+public class ReservasiService {
     private final IAntrean antrean;
     private final IRepositoryBuku katalog;
-    private final SingleLinkedList<Reservasi> disetujui = new SingleLinkedList<>();
+    private final IRepositoryAnggota repoAnggota;
 
-    public ReservasiService(IAntrean antrean, IRepositoryBuku katalog) {
+    /** I.S. antrean, katalog, dan repoAnggota terdefinisi. F.S. service terbentuk. */
+    public ReservasiService(IAntrean antrean, IRepositoryBuku katalog, IRepositoryAnggota repoAnggota) {
         this.antrean = antrean;
         this.katalog = katalog;
+        this.repoAnggota = repoAnggota;
     }
 
-    /** Anggota masuk antrean hanya jika buku sedang habis. */
+    /**
+     * I.S. antrean boleh kosong.
+     * F.S. jika anggota dan buku ada, buku sedang habis, dan anggota belum meminjam buku itu,
+     *      reservasi masuk di belakang antrean dan hasilnya Hasil.SUKSES. Jika tidak, antrean tetap
+     *      dan hasilnya alasan gagal.
+     */
     public String daftar(String idAnggota, String kodeBuku, int hariIni) {
+        Anggota a = repoAnggota.cari(idAnggota);
         Buku b = katalog.cari(kodeBuku);
-        String pesan;
-        if (b == null) {
+        String pesan = Hasil.SUKSES;
+        if (a == null) {
+            pesan = "Anggota tidak ditemukan.";
+        } else if (b == null) {
             pesan = "Buku tidak ditemukan.";
         } else if (b.getTersedia() > 0) {
             pesan = "Buku masih tersedia, silakan langsung meminjam.";
+        } else if (repoAnggota.cariPinjam(idAnggota, kodeBuku) != null) {
+            pesan = "Anda sedang meminjam buku ini.";
         } else {
-            antrean.enqueue(new Reservasi(idAnggota, kodeBuku, hariIni));
-            pesan = "Masuk antrean. Posisi Anda: " + antrean.jumlahUntukBuku(kodeBuku);
+            antrean.enqueue(new Reservasi(a, b, hariIni));
         }
         return pesan;
     }
 
-    public int jumlahAntrean(String kodeBuku) {
-        return antrean.jumlahUntukBuku(kodeBuku);
-    }
-
-    /** Dipanggil perpustakawan saat buku dikembalikan. F.S.: reservasi terdepan masuk daftar disetujui. */
-    public Reservasi setujuiPertama(String kodeBuku) {
-        Buku b = katalog.cari(kodeBuku);
-        Reservasi r = null;
-        if (b != null && b.getTersedia() > 0) {
-            r = antrean.ambilPertama(kodeBuku);
-            if (r != null) {
-                disetujui.addLast(r);
-            }
-        }
-        return r;
-    }
-
-    /** Jika buku ini sudah disetujui untuk anggota lain, hasilnya false. */
-    public boolean bolehPinjam(String kodeBuku, String idAnggota) {
-        String pemilik = cariPemilik(kodeBuku);
-        return pemilik == null || pemilik.equals(idAnggota);
-    }
-
-    /** F.S.: reservasi yang disetujui untuk anggota dan buku ini dihapus. */
-    public void selesaiDisetujui(String kodeBuku, String idAnggota) {
-        Reservasi cocok = null;
-        int i = 0;
-        while (i < disetujui.size()) {
-            Reservasi r = disetujui.get(i);
-            if (cocok == null && r.getKodeBuku().equals(kodeBuku) && r.getIdAnggota().equals(idAnggota)) {
-                cocok = r;
-            }
-            i++;
-        }
-        if (cocok != null) {
-            disetujui.remove(cocok);
-        }
-    }
-
-    /** Mengembalikan ID anggota pemilik reservasi untuk buku ini, atau null jika tidak ada. */
-    private String cariPemilik(String kodeBuku) {
-        String pemilik = null;
-        int i = 0;
-        while (i < disetujui.size()) {
-            Reservasi r = disetujui.get(i);
-            if (pemilik == null && r.getKodeBuku().equals(kodeBuku)) {
-                pemilik = r.getIdAnggota();
-            }
-            i++;
-        }
-        return pemilik;
+    /** I.S. antrean boleh kosong. F.S. mengembalikan reservasi terdepan tanpa mengeluarkannya, atau null. */
+    public Reservasi lihatDepan() {
+        return antrean.ambilPertama();
     }
 }

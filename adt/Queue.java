@@ -1,39 +1,46 @@
 package adt;
 
+/** Antrean FIFO berbasis linked list (head = depan, tail = belakang). Data disimpan sebagai Object. */
 public class Queue {
-    class Node {
+    /** Node dibuat static karena tidak perlu mengakses field milik objek Queue. */
+    private static class Node {
         Object data;
         Node next;
 
+        /** I.S. sembarang. F.S. node baru berisi data, next = null. */
         Node(Object data) {
             this.data = data;
             this.next = null;
         }
     }
 
-    Node head;
-    Node tail;
-    int jumlah;
+    private Node head;
+    private Node tail;
+    private int jumlah;
 
+    /** I.S. sembarang. F.S. antrean kosong terbentuk. */
     public Queue() {
         head = null;
         tail = null;
         jumlah = 0;
     }
 
+    /** I.S. antrean terdefinisi. F.S. mengembalikan true jika antrean kosong. */
     public boolean isEmpty() {
         return head == null;
     }
 
+    /** I.S. antrean terdefinisi. F.S. mengembalikan banyak elemen. */
     public int size() {
         return jumlah;
     }
 
-    // masuk dari belakang (seperti insertLast)
+    /** I.S. antrean boleh kosong. F.S. data masuk di belakang (seperti insertLast). */
     public void enqueue(Object data) {
         Node nn = new Node(data);
         if (isEmpty()) {
-            head = tail = nn;
+            head = nn;
+            tail = nn;
         } else {
             tail.next = nn;
             tail = nn;
@@ -41,13 +48,14 @@ public class Queue {
         jumlah++;
     }
 
-    // keluar dari depan (seperti deleteFirst). Mengembalikan null jika kosong.
+    /** I.S. antrean boleh kosong. F.S. elemen terdepan keluar dan dikembalikan (seperti deleteFirst), atau null jika kosong. */
     public Object dequeue() {
         Object hasil = null;
         if (!isEmpty()) {
             hasil = head.data;
             if (head == tail) {
-                head = tail = null;
+                head = null;
+                tail = null;
             } else {
                 head = head.next;
             }
@@ -56,18 +64,26 @@ public class Queue {
         return hasil;
     }
 
-    // membaca elemen ke-idx dari depan (0 = depan) tanpa menghapus. I.S.: 0 <= idx < size().
+    /**
+     * I.S. antrean boleh kosong, idx sembarang.
+     * F.S. mengembalikan elemen ke-idx dari depan (0 = depan) tanpa menghapus,
+     *      atau null jika idx di luar batas (idx < 0 atau idx >= size()).
+     */
     public Object get(int idx) {
-        Node cur = head;
-        int i = 0;
-        while (i < idx) {
-            cur = cur.next;
-            i++;
+        Object hasil = null;
+        if (idx >= 0 && idx < jumlah) {
+            Node cur = head;
+            int i = 0;
+            while (i < idx) {
+                cur = cur.next;
+                i++;
+            }
+            hasil = cur.data;
         }
-        return cur.data;
+        return hasil;
     }
 
-    // menghapus elemen pertama yang sama dengan data (seperti delete). Mengembalikan true jika ada yang dihapus.
+    /** I.S. antrean boleh kosong. F.S. elemen pertama yang sama dengan data dihapus; mengembalikan true jika ada yang dihapus. */
     public boolean remove(Object data) {
         Node prec = null;
         Node cur = head;

@@ -10,6 +10,10 @@ public class QueueTest {
         q.enqueue("B");
         q.enqueue("C");
         check(q.size() == 3, "size setelah 3 enqueue");
+        check("A".equals(q.get(0)), "get(0) = elemen terdepan");
+        check("C".equals(q.get(2)), "get(2) = elemen terakhir");
+        check(q.get(3) == null, "get di luar batas mengembalikan null (tidak crash)");
+        check(q.get(-1) == null, "get indeks negatif mengembalikan null");
         check("A".equals(q.dequeue()), "FIFO: A keluar dulu");
         check("B".equals(q.dequeue()), "lalu B");
         check(q.size() == 1, "sisa 1 elemen");

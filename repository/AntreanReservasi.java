@@ -4,56 +4,30 @@ import adt.Queue;
 import entitas.Reservasi;
 import kontrak.IAntrean;
 
-/** Adaptor: IAntrean memakai adt.Queue. Data dari Queue (Object) diubah kembali menjadi Reservasi. */
+/** Adaptor: IAntrean (kontrak Ketua) memakai adt.Queue. Data dari Queue (Object) diubah kembali menjadi Reservasi. */
 public class AntreanReservasi implements IAntrean {
-    private final Queue antrean = new Queue();
+    private final Queue antrean;
 
-    public void enqueue(Reservasi r) {
-        antrean.enqueue(r);
+    /** I.S. sembarang. F.S. antrean reservasi kosong terbentuk. */
+    public AntreanReservasi() {
+        antrean = new Queue();
     }
 
+    /** I.S. antrean boleh kosong. F.S. reservasi masuk di belakang. */
+    @Override
+    public void enqueue(Reservasi reservasi) {
+        antrean.enqueue(reservasi);
+    }
+
+    /** I.S. antrean boleh kosong. F.S. reservasi terdepan keluar dan dikembalikan, atau null. */
+    @Override
     public Reservasi dequeue() {
         return (Reservasi) antrean.dequeue();
     }
 
-    public boolean isEmpty() {
-        return antrean.isEmpty();
-    }
-
-    // mengambil reservasi paling depan untuk buku ini, lalu menghapusnya dari antrean
-    public Reservasi ambilPertama(String kodeBuku) {
-        Reservasi hasil = cariPertama(kodeBuku);
-        if (hasil != null) {
-            antrean.remove(hasil);
-        }
-        return hasil;
-    }
-
-    public int jumlahUntukBuku(String kodeBuku) {
-        int hitung = 0;
-        int i = 0;
-        while (i < antrean.size()) {
-            Reservasi r = (Reservasi) antrean.get(i);
-            if (r.getKodeBuku().equals(kodeBuku)) {
-                hitung++;
-            }
-            i++;
-        }
-        return hitung;
-    }
-
-    // mencari reservasi pertama untuk buku ini tanpa menghapusnya
-    private Reservasi cariPertama(String kodeBuku) {
-        Reservasi hasil = null;
-        int i = 0;
-        while (i < antrean.size() && hasil == null) {
-            Reservasi r = (Reservasi) antrean.get(i);
-            if (r.getKodeBuku().equals(kodeBuku)) {
-                hasil = r;
-            } else {
-                i++;
-            }
-        }
-        return hasil;
+    /** I.S. antrean boleh kosong. F.S. mengembalikan reservasi terdepan tanpa mengeluarkannya, atau null. */
+    @Override
+    public Reservasi ambilPertama() {
+        return (Reservasi) antrean.get(0);
     }
 }
