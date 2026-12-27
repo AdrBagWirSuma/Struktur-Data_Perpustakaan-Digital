@@ -3,8 +3,8 @@ package repository;
 
 import adt.BST;
 import entitas.Buku;
-import kontrak.IStatistikKatalog;
 import kontrak.IRepositoryBuku;
+import kontrak.IStatistikKatalog;
 
 public class KatalogBST implements IRepositoryBuku,
         IStatistikKatalog {
@@ -17,14 +17,10 @@ public class KatalogBST implements IRepositoryBuku,
 
     // Menambahkan buku
     @Override
-    public boolean tambah(Buku buku) {
-        boolean hasil = false;
-
+    public void tambah(Buku buku) {
         if (buku != null) {
-            hasil = bst.insert(buku);
+            bst.insert(buku);
         }
-
-        return hasil;
     }
 
     // Mencari buku berdasarkan kode
@@ -33,10 +29,21 @@ public class KatalogBST implements IRepositoryBuku,
         return bst.search(kode);
     }
 
-    // Mengubah data buku
+    // Menghapus buku berdasarkan kode
     @Override
+    public void hapus(String kode) {
+        bst.delete(kode);
+    }
+
+    // Mengambil semua buku
+    @Override
+    public Buku[] semua() {
+        return bst.inOrder();
+    }
+
+    // Mengubah data buku
     public boolean ubah(Buku buku) {
-        boolean hasil = false;
+        boolean berhasil = false;
 
         if (buku != null) {
             Buku lama = bst.search(buku.getKode());
@@ -44,103 +51,100 @@ public class KatalogBST implements IRepositoryBuku,
             if (lama != null) {
                 bst.delete(buku.getKode());
                 bst.insert(buku);
-                hasil = true;
+                berhasil = true;
             }
+        }
+
+        return berhasil;
+    }
+
+    // Mencari buku berdasarkan judul
+    public Buku[] cariJudul(String judul) {
+        Buku[] data = bst.inOrder();
+        Buku[] sementara = new Buku[data.length];
+        int jumlahHasil = 0;
+
+        if (judul != null) {
+            for (int i = 0; i < data.length; i++) {
+                if (data[i].getJudul().toLowerCase()
+                        .contains(judul.toLowerCase())) {
+                    sementara[jumlahHasil] = data[i];
+                    jumlahHasil++;
+                }
+            }
+        }
+
+        Buku[] hasil = new Buku[jumlahHasil];
+
+        for (int i = 0; i < jumlahHasil; i++) {
+            hasil[i] = sementara[i];
         }
 
         return hasil;
     }
 
-    // Menghapus buku
-    @Override
-    public boolean hapus(String kode) {
-        return bst.delete(kode);
-    }
-
-    // Mengambil seluruh data buku
-    @Override
-    public Buku[] semua() {
-        return bst.inOrder();
-    }
-
-    // Mencari berdasarkan judul
-    public Buku[] cariJudul(String judul) {
-        Buku[] data = bst.inOrder();
-        Buku[] hasil = new Buku[data.length];
-        int jumlah = 0;
-
-        for (int i = 0; i < data.length; i++) {
-            if (data[i].getJudul().toLowerCase()
-                    .contains(judul.toLowerCase())) {
-                hasil[jumlah] = data[i];
-                jumlah++;
-            }
-        }
-
-        Buku[] hasilAkhir = new Buku[jumlah];
-
-        for (int i = 0; i < jumlah; i++) {
-            hasilAkhir[i] = hasil[i];
-        }
-
-        return hasilAkhir;
-    }
-
-    // Mencari berdasarkan penulis
+    // Mencari buku berdasarkan penulis
     public Buku[] cariPenulis(String penulis) {
         Buku[] data = bst.inOrder();
-        Buku[] hasil = new Buku[data.length];
-        int jumlah = 0;
+        Buku[] sementara = new Buku[data.length];
+        int jumlahHasil = 0;
 
-        for (int i = 0; i < data.length; i++) {
-            if (data[i].getPenulis().toLowerCase()
-                    .contains(penulis.toLowerCase())) {
-                hasil[jumlah] = data[i];
-                jumlah++;
+        if (penulis != null) {
+            for (int i = 0; i < data.length; i++) {
+                if (data[i].getPenulis().toLowerCase()
+                        .contains(penulis.toLowerCase())) {
+                    sementara[jumlahHasil] = data[i];
+                    jumlahHasil++;
+                }
             }
         }
 
-        Buku[] hasilAkhir = new Buku[jumlah];
+        Buku[] hasil = new Buku[jumlahHasil];
 
-        for (int i = 0; i < jumlah; i++) {
-            hasilAkhir[i] = hasil[i];
+        for (int i = 0; i < jumlahHasil; i++) {
+            hasil[i] = sementara[i];
         }
 
-        return hasilAkhir;
+        return hasil;
     }
 
-    // Statistik BST
+    // Menghitung jumlah node
     @Override
-    public int jumlahNode() {
+    public int jumlah() {
         return bst.jumlahNode();
     }
 
+    // Menghitung tinggi pohon
     @Override
     public int tinggi() {
         return bst.tinggi();
     }
 
+    // Mengambil buku dengan kode terkecil
     @Override
-    public Buku minimum() {
+    public Buku min() {
         return bst.minimum();
     }
 
+    // Mengambil buku dengan kode terbesar
     @Override
-    public Buku maksimum() {
+    public Buku max() {
         return bst.maksimum();
     }
 
-    // Traversal BST
+    // Traversal In-Order
     @Override
     public Buku[] inOrder() {
         return bst.inOrder();
     }
 
+    // Traversal Pre-Order
     @Override
     public Buku[] preOrder() {
         return bst.preOrder();
     }
 
+    // Traversal Post-Order
     @Override
     public Buku[] postOrder() {
         return bst.postOrder();
