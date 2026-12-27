@@ -1,25 +1,56 @@
 package entitas;
 
-import adt.Keyed;
+// Isi satu node relasi: siapa meminjam buku apa. Tanggal berupa nomor hari.
+public class Peminjaman {
+    public enum Status { BELUM_DIAJUKAN, MENUNGGU, DISETUJUI, DITOLAK }
 
-public class Peminjaman implements Keyed {
-    private final Anggota anggota;
-    private final Buku buku;
-    private final String tglPinjam;
-    private final String tglKembali;
+    private Anggota anggota;
+    private Buku buku;
+    private int hariPinjam;
+    private int jatuhTempo;
+    private Status status;   // status perpanjangan
 
-    public Peminjaman(Anggota anggota, Buku buku, String tglPinjam, String tglKembali) {
+    /** I.S. anggota dan buku terdefinisi. F.S. jatuh tempo = hari pinjam + lama pinjam. */
+    public Peminjaman(Anggota anggota, Buku buku, int hariPinjam) {
         this.anggota = anggota;
         this.buku = buku;
-        this.tglPinjam = tglPinjam;
-        this.tglKembali = tglKembali;
+        this.hariPinjam = hariPinjam;
+        this.jatuhTempo = hariPinjam + anggota.getLamaPinjam();
+        this.status = Status.BELUM_DIAJUKAN;
     }
 
-    public Anggota getAnggota() { return anggota; }
-    public Buku getBuku() { return buku; }
-    public String getTglPinjam() { return tglPinjam; }
-    public String getTglKembali() { return tglKembali; }
+    /** I.S. objek terdefinisi. F.S. mengembalikan anggota. */
+    public Anggota getAnggota() {
+        return anggota;
+    }
 
-    @Override
-    public String getKey() { return anggota.getKey() + "|" + buku.getKey(); }
+    /** I.S. objek terdefinisi. F.S. mengembalikan buku. */
+    public Buku getBuku() {
+        return buku;
+    }
+
+    /** I.S. objek terdefinisi. F.S. mengembalikan hariPinjam. */
+    public int getHariPinjam() {
+        return hariPinjam;
+    }
+
+    /** I.S. objek terdefinisi. F.S. mengembalikan jatuhTempo. */
+    public int getJatuhTempo() {
+        return jatuhTempo;
+    }
+
+    /** I.S. objek terdefinisi. F.S. mengembalikan status. */
+    public Status getStatus() {
+        return status;
+    }
+
+    /** I.S. status lama. F.S. status diganti. */
+    public void setStatus(Status status) {
+        this.status = status;
+    }
+
+    /** I.S. jatuh tempo lama. F.S. jatuh tempo mundur sebanyak tambahan hari. */
+    public void perpanjang(int tambahan) {
+        jatuhTempo = jatuhTempo + tambahan;
+    }
 }

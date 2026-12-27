@@ -1,22 +1,35 @@
 package entitas;
 
-import adt.Keyed;
+// Induk semua anggota. Aturan pinjam diisi oleh anak kelasnya.
+public abstract class Anggota {
+    private String id;
+    private String nama;
 
-public class Anggota implements Keyed {
-    private final String id;
-    private final String nama;
-    private final String jenis;
-
-    public Anggota(String id, String nama, String jenis) {
+    /** I.S. sembarang. F.S. anggota terbentuk. */
+    public Anggota(String id, String nama) {
         this.id = id;
         this.nama = nama;
-        this.jenis = jenis;
     }
 
-    public String getId() { return id; }
-    public String getNama() { return nama; }
-    public String getJenis() { return jenis; }
+    /** I.S. objek terdefinisi. F.S. mengembalikan id. */
+    public String getId() {
+        return id;
+    }
 
-    @Override
-    public String getKey() { return id; }
+    /** I.S. objek terdefinisi. F.S. mengembalikan nama. */
+    public String getNama() {
+        return nama;
+    }
+
+    /** I.S. objek terdefinisi. F.S. mengembalikan nama jenis anggota. */
+    public abstract String getJenis();
+
+    /** I.S. objek terdefinisi. F.S. mengembalikan maksimal buku dipinjam. */
+    public abstract int getBatasPinjam();
+
+    /** I.S. objek terdefinisi. F.S. mengembalikan lama pinjam (hari). */
+    public abstract int getLamaPinjam();
+
+    /** I.S. objek terdefinisi. F.S. mengembalikan denda per hari (rupiah). */
+    public abstract int getDendaPerHari();
 }
