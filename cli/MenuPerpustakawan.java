@@ -1,136 +1,133 @@
 package cli;
 
-import adt.SingleLinkedList;
+import entitas.Anggota;
 import entitas.Peminjaman;
 import entitas.Reservasi;
+import service.DendaService;
 import service.Hasil;
-import service.KatalogService;
 import service.PeminjamanService;
+import service.ReservasiService;
 import service.VerifikasiService;
 
-/** Menu perpustakawan: hanya input dan output. */
+/** Menu perpustakawan: hanya input dan output, semua aturan ada di service. */
 public class MenuPerpustakawan {
     private final InputHelper input;
     private final VerifikasiService verifikasi;
     private final PeminjamanService peminjaman;
-    private final KatalogService katalog;
+    private final ReservasiService reservasi;
+    private final DendaService denda;
 
-    public MenuPerpustakawan(InputHelper input, VerifikasiService verifikasi,
-                             PeminjamanService peminjaman, KatalogService katalog) {
+    /** I.S. semua parameter terdefinisi. F.S. menu siap dipakai. */
+    public MenuPerpustakawan(InputHelper input, VerifikasiService verifikasi, PeminjamanService peminjaman,
+                             ReservasiService reservasi, DendaService denda) {
         this.input = input;
         this.verifikasi = verifikasi;
         this.peminjaman = peminjaman;
-        this.katalog = katalog;
+        this.reservasi = reservasi;
+        this.denda = denda;
     }
 
+    /** I.S. hari simulasi terdefinisi. F.S. menu berulang sampai perpustakawan memilih 0. */
     public void jalankan(int hari) {
         int pilih = -1;
         while (pilih != 0) {
             tampilkanMenu();
-            pilih = input.bacaAngka("Pilih: ", 0, 8);
-            if (pilih == 1) verifikasiPerpanjangan();
-            else if (pilih == 2) prosesReservasi();
-            else if (pilih == 3) kelolaBuku();
-            else if (pilih == 4) cariBuku();
-            else if (pilih == 5) lihatPeminjam(hari);
-            else if (pilih == 6) Cetak.daftarPinjaman(peminjaman.daftarTerlambat(hari), hari);
-            else if (pilih == 7) tampilkanFavorit();
-            else if (pilih == 8) tampilkanStatistik();
+            pilih = input.bacaAngka("Pilih: ", 0, 5);
+            if (pilih == 1) {
+                verifikasiPerpanjangan();
+            } else if (pilih == 2) {
+                prosesReservasi(hari);
+            } else if (pilih == 3) {
+                cekBuku();
+            } else if (pilih == 4) {
+                lihatPeminjam(hari);
+            } else if (pilih == 5) {
+                System.out.println("Kelola buku, cari judul/penulis, buku terfavorit, dan statistik BST "
+                        + "menunggu KatalogService (Anggota 2 & 3). Daftar anggota terlambat menunggu Ketua.");
+            }
         }
     }
 
+    /** I.S. -. F.S. daftar pilihan menu tercetak. */
     private void tampilkanMenu() {
         System.out.println("\n--- MENU PERPUSTAKAWAN ---");
         System.out.println("1. Verifikasi perpanjangan");
-        System.out.println("2. Proses reservasi");
-        System.out.println("3. Kelola buku");
-        System.out.println("4. Cari buku");
-        System.out.println("5. Lihat data peminjam");
-        System.out.println("6. Anggota terlambat");
-        System.out.println("7. Buku paling sering dipinjam");
-        System.out.println("8. Statistik katalog (BST)");
+        System.out.println("2. Proses antrean reservasi");
+        System.out.println("3. Cek stok buku");
+        System.out.println("4. Lihat data peminjam");
+        System.out.println("5. Fitur katalog & laporan lain");
         System.out.println("0. Kembali");
     }
 
+    /** I.S. -. F.S. pengajuan perpanjangan anggota disetujui/ditolak lewat VerifikasiService, atau tidak berubah. */
     private void verifikasiPerpanjangan() {
-        SingleLinkedList<Peminjaman> daftar = verifikasi.perpanjanganMenunggu();
-        if (daftar.isEmpty()) {
-            System.out.println("(tidak ada permintaan)");
-        }
-        int i = 0;
-        while (i < daftar.size()) {
-            Peminjaman p = daftar.get(i);
-            System.out.println(p);
-            String ans = input.baca("Setujui (s) / tolak (t) / lewati (Enter): ").toLowerCase();
-            if (ans.equals("s")) {
-                verifikasi.setujuiPerpanjangan(p);
-                System.out.println("Disetujui. Jatuh tempo baru: hari ke-" + p.getTglJatuhTempo());
-            } else if (ans.equals("t")) {
-                verifikasi.tolakPerpanjangan(p);
-                System.out.println("Ditolak.");
+        String id = input.baca("ID anggota: ");
+        Peminjaman[] daftar = peminjaman.perpanjanganMenunggu(id);
+        if (daftar.length == 0) {
+            System.out.println("(tidak ada permintaan perpanjangan untuk anggota ini)");
+        } else {
+            Cetak.daftarPinjaman(daftar, 0, denda);
+            String kode = input.baca("Kode buku yang diproses: ");
+            String ans = input.baca("Setujui (s) / tolak (t) / batal (Enter): ").toLowerCase();
+            if (ans.equals("s") || ans.equals("t")) {
+                boolean ada = verifikasi.verifikasiPerpanjangan(id, kode, ans.equals("s"));
+                if (!ada) {
+                    System.out.println("Tidak ada permintaan MENUNGGU untuk buku itu.");
+                } else if (ans.equals("s")) {
+                    System.out.println("Disetujui. Jatuh tempo diperpanjang 7 hari.");
+                } else {
+                    System.out.println("Ditolak.");
+                }
             }
-            i++;
         }
     }
 
-    private void prosesReservasi() {
-        String kode = input.baca("Kode buku yang baru dikembalikan: ");
-        Reservasi r = verifikasi.setujuiReservasi(kode);
-        if (r == null) {
-            System.out.println("Tidak ada reservasi yang bisa diproses.");
+    /**
+     * I.S. antrean boleh kosong.
+     * F.S. reservasi terdepan disetujui (lalu langsung dibuatkan pinjaman), ditolak, atau dibiarkan.
+     */
+    private void prosesReservasi(int hari) {
+        Reservasi depan = reservasi.lihatDepan();
+        Cetak.reservasi(depan);
+        if (depan != null) {
+            String ans = input.baca("Setujui (s) / tolak (t) / batal (Enter): ").toLowerCase();
+            if (ans.equals("s")) {
+                Reservasi disetujui = verifikasi.setujuiReservasi();
+                if (disetujui == null) {
+                    System.out.println("Belum bisa disetujui: stok buku masih habis atau batas pinjam anggota penuh.");
+                } else {
+                    String pesan = peminjaman.pinjamDariReservasi(disetujui, hari);
+                    System.out.println(pesan.equals(Hasil.SUKSES)
+                            ? "Disetujui. Buku langsung dipinjamkan ke anggota " + disetujui.getAnggota().getId() + "."
+                            : "Reservasi keluar dari antrean, tetapi gagal meminjam: " + pesan);
+                }
+            } else if (ans.equals("t")) {
+                verifikasi.tolakReservasi();
+                System.out.println("Reservasi ditolak dan dikeluarkan dari antrean.");
+            }
+        }
+    }
+
+    /** I.S. -. F.S. jika kode kosong semua buku tercetak; jika tidak, buku dengan kode itu tercetak. */
+    private void cekBuku() {
+        String kode = input.baca("Kode buku (kosongkan untuk lihat semua): ");
+        if (kode.isEmpty()) {
+            Cetak.daftarBuku(peminjaman.daftarBuku());
         } else {
-            System.out.println("Disetujui: anggota " + r.getIdAnggota() + " mendapat prioritas meminjam " + kode + ".");
+            Cetak.buku(peminjaman.cekBuku(kode));
         }
     }
 
-    private void kelolaBuku() {
-        System.out.println("1. Tambah  2. Ubah  3. Hapus");
-        int aksi = input.bacaAngka("Pilih: ", 1, 3);
-        String kode = input.baca("Kode buku: ");
-        String pesan;
-        if (aksi == 1) {
-            String judul = input.baca("Judul: ");
-            String penulis = input.baca("Penulis: ");
-            int total = input.bacaAngka("Jumlah eksemplar: ", 1, 999);
-            pesan = katalog.tambahBuku(kode, judul, penulis, total);
-        } else if (aksi == 2) {
-            String judul = input.baca("Judul baru: ");
-            String penulis = input.baca("Penulis baru: ");
-            int total = input.bacaAngka("Jumlah eksemplar baru: ", 1, 999);
-            pesan = katalog.ubahBuku(kode, judul, penulis, total);
-        } else {
-            pesan = katalog.hapusBuku(kode);
-        }
-        System.out.println(pesan.equals(Hasil.SUKSES) ? "Berhasil." : pesan);
-    }
-
-    private void cariBuku() {
-        String kata = input.baca("Cari (kode/judul/penulis): ");
-        Cetak.daftarBuku(katalog.cari(kata));
-    }
-
+    /** I.S. -. F.S. data anggota beserta pinjaman, status perpanjangan, dan dendanya tercetak. */
     private void lihatPeminjam(int hari) {
         String id = input.baca("ID anggota: ");
-        Cetak.daftarPinjaman(peminjaman.riwayat(id), hari);
-    }
-
-    private void tampilkanFavorit() {
-        entitas.Buku b = katalog.bukuTerfavorit();
-        if (b == null) {
-            System.out.println("Belum ada data.");
+        Anggota a = peminjaman.cariAnggota(id);
+        if (a == null) {
+            System.out.println("Anggota tidak ditemukan.");
         } else {
-            System.out.println(b.getJudul() + " (dipinjam " + b.getFrekuensi() + " kali)");
+            System.out.println(a.getId() + " - " + a.getNama() + " (" + a.getJenis()
+                    + ", maks " + a.getBatasPinjam() + " buku, " + a.getLamaPinjam() + " hari)");
+            Cetak.daftarPinjaman(peminjaman.pinjamanAnggota(id), hari, denda);
         }
-    }
-
-    private void tampilkanStatistik() {
-        System.out.println("Jumlah node : " + katalog.jumlah());
-        System.out.println("Tinggi pohon: " + katalog.tinggi());
-        System.out.println("In-order:");
-        Cetak.daftarBuku(katalog.semua());
-        System.out.println("Pre-order:");
-        Cetak.daftarBuku(katalog.preOrder());
-        System.out.println("Post-order:");
-        Cetak.daftarBuku(katalog.postOrder());
     }
 }
