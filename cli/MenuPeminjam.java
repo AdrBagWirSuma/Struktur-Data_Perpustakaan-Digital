@@ -1,10 +1,13 @@
 package cli;
 
 import entitas.Anggota;
+import entitas.Buku;
 import entitas.Peminjaman;
 import entitas.Reservasi;
+import repository.KatalogBST;
 import service.DendaService;
 import service.Hasil;
+import service.KatalogService;
 import service.PeminjamanService;
 import service.ReservasiService;
 
@@ -14,14 +17,19 @@ public class MenuPeminjam {
     private final PeminjamanService peminjaman;
     private final ReservasiService reservasi;
     private final DendaService denda;
+    private final KatalogService katalogService;
+    private final KatalogBST katalog;
 
     /** I.S. semua parameter terdefinisi. F.S. menu siap dipakai. */
     public MenuPeminjam(InputHelper input, PeminjamanService peminjaman,
-                        ReservasiService reservasi, DendaService denda) {
+                        ReservasiService reservasi, DendaService denda,
+                        KatalogService katalogService, KatalogBST katalog) {
         this.input = input;
         this.peminjaman = peminjaman;
         this.reservasi = reservasi;
         this.denda = denda;
+        this.katalogService = katalogService;
+        this.katalog = katalog;
     }
 
     /** I.S. hari simulasi terdefinisi. F.S. menu berulang sampai anggota memilih 0, atau berhenti jika ID tidak terdaftar. */
@@ -47,7 +55,7 @@ public class MenuPeminjam {
                 } else if (pilih == 5) {
                     masukAntrean(id, hari);
                 } else if (pilih == 6) {
-                    System.out.println("Fitur cari judul/penulis dan rekomendasi menunggu KatalogService (Anggota 2 & 3).");
+                    cariDanRekomendasi(id);
                 } else if (pilih == 7) {
                     Cetak.daftarPinjaman(peminjaman.pinjamanAnggota(id), hari, denda);
                 }
@@ -123,6 +131,28 @@ public class MenuPeminjam {
             System.out.println("Berhasil masuk antrean reservasi.");
         } else {
             System.out.println(pesan);
+        }
+    }
+
+    /** I.S. id terdefinisi. F.S. hasil pencarian judul/penulis atau rekomendasi tercetak. */
+    private void cariDanRekomendasi(String id) {
+        System.out.println("1. Cari judul  2. Cari penulis  3. Rekomendasi & terfavorit");
+        int sub = input.bacaAngka("Pilih: ", 1, 3);
+        if (sub == 1) {
+            String judul = input.baca("Kata kunci judul: ");
+            Cetak.daftarBuku(katalog.cariJudul(judul));
+        } else if (sub == 2) {
+            String penulis = input.baca("Kata kunci penulis: ");
+            Cetak.daftarBuku(katalog.cariPenulis(penulis));
+        } else {
+            String kode = input.baca("Kode buku acuan: ");
+            System.out.println("Rekomendasi (penulis sama, belum Anda pinjam):");
+            Cetak.daftarBuku(katalogService.rekomendasi(kode, id));
+            Buku favorit = katalogService.bukuTerfavorit();
+            if (favorit != null) {
+                System.out.println("Paling sering dipinjam: " + favorit.getJudul()
+                        + " (" + favorit.getFrekuensi() + "x)");
+            }
         }
     }
 }

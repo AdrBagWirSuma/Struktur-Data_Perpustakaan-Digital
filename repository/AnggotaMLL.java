@@ -49,4 +49,16 @@ public class AnggotaMLL implements IRepositoryAnggota {
     public int hitungPinjam(String idAnggota) {
         return data.hitungBukuDipinjam(idAnggota);
     }
+
+    /** I.S. relasi boleh ada atau tidak. F.S. relasi pinjam tersebut dihapus dari MLL02 jika ada. */
+    @Override
+    public void hapusPinjam(String idAnggota, String kodeBuku) {
+        data.hapusRelasi(idAnggota, kodeBuku);
+    }
+
+    /** I.S. data boleh kosong. F.S. mengembalikan seluruh relasi pinjaman aktif. */
+    @Override
+    public Peminjaman[] semuaPinjaman() {
+        return data.semuaPinjaman();
+    }
 }

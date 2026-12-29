@@ -109,17 +109,14 @@ public class PeminjamanService {
 
     /**
      * I.S. pinjaman boleh ada atau tidak.
-     * F.S. jika ada, stok buku bertambah 1 dan pinjaman dikembalikan (untuk hitung denda); jika tidak, null.
-     *
-     * CATATAN: kontrak IRepositoryAnggota (Ketua) belum punya method untuk menghapus relasi pinjam,
-     * padahal proposal 3.1 meminta "hapus relasi peminjaman tertentu". Selama method itu belum ada,
-     * relasi masih tersimpan setelah buku dikembalikan. Lihat README_ANGGOTA4_FIX.md.
+     * F.S. jika ada, stok buku bertambah 1, relasi pinjam dihapus, dan pinjaman dikembalikan (untuk hitung denda);
+     *      jika tidak, null.
      */
     public Peminjaman kembalikan(String idAnggota, String kodeBuku, int hariIni) {
         Peminjaman p = repoAnggota.cariPinjam(idAnggota, kodeBuku);
         if (p != null) {
             p.getBuku().kembalikanSatu();
-            // repoAnggota.hapusPinjam(idAnggota, kodeBuku);  <- aktifkan setelah ada di kontrak
+            repoAnggota.hapusPinjam(idAnggota, kodeBuku);
         }
         return p;
     }

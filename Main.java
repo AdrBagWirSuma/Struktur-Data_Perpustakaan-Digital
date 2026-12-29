@@ -14,6 +14,7 @@ import repository.AnggotaMLL;
 import repository.AntreanReservasi;
 import repository.KatalogBST;
 import service.DendaService;
+import service.KatalogService;
 import service.PeminjamanService;
 import service.ReservasiService;
 import service.VerifikasiService;
@@ -25,7 +26,7 @@ public class Main {
         Scanner scanner = new Scanner(System.in);
         InputHelper input = new InputHelper(scanner);
 
-        IRepositoryBuku katalog = new KatalogBST();
+        KatalogBST katalog = new KatalogBST();
         IRepositoryAnggota repoAnggota = new AnggotaMLL(new MLL02());
         IAntrean antrean = new AntreanReservasi();
 
@@ -34,11 +35,13 @@ public class Main {
         PeminjamanService peminjaman = new PeminjamanService(katalog, repoAnggota, antrean);
         ReservasiService reservasi = new ReservasiService(antrean, katalog, repoAnggota);
         VerifikasiService verifikasi = new VerifikasiService(repoAnggota, antrean);
-        DendaService denda = new DendaService();
+        DendaService denda = new DendaService(repoAnggota);
+        KatalogService katalogService = new KatalogService(katalog, repoAnggota);
 
-        MenuPeminjam menuPeminjam = new MenuPeminjam(input, peminjaman, reservasi, denda);
+        MenuPeminjam menuPeminjam = new MenuPeminjam(
+                input, peminjaman, reservasi, denda, katalogService, katalog);
         MenuPerpustakawan menuPerpustakawan = new MenuPerpustakawan(
-                input, verifikasi, peminjaman, reservasi, denda);
+                input, verifikasi, peminjaman, reservasi, denda, katalogService, katalog);
         MenuUtama menu = new MenuUtama(scanner, menuPeminjam, menuPerpustakawan);
 
         System.out.println("Data awal siap -> Anggota: A001 (Sari/Umum), A002 (Budi/Premium), A003 (Cici/Umum)");

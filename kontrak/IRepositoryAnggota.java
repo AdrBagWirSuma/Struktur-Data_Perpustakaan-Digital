@@ -22,4 +22,10 @@ public interface IRepositoryAnggota {
 
     /** I.S. data boleh kosong. F.S. mengembalikan jumlah buku yang dipinjam anggota. */
     int hitungPinjam(String idAnggota);
+
+    /** I.S. relasi boleh ada atau tidak. F.S. relasi pinjam tersebut dihapus jika ada. */
+    void hapusPinjam(String idAnggota, String kodeBuku);
+
+    /** I.S. data boleh kosong. F.S. mengembalikan seluruh relasi pinjaman aktif. */
+    Peminjaman[] semuaPinjaman();
 }

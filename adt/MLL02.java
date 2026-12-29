@@ -78,6 +78,15 @@ public class MLL02 {
         return relasi.delete(idAnggota + "|" + kodeBuku);
     }
 
+    /** I.S. data boleh kosong. F.S. mengembalikan seluruh relasi pinjaman dalam array. */
+    public Peminjaman[] semuaPinjaman() {
+        Peminjaman[] hasil = new Peminjaman[relasi.size()];
+        for (int i = 0; i < relasi.size(); i++) {
+            hasil[i] = relasi.getAt(i).pinjam;
+        }
+        return hasil;
+    }
+
     /** I.S. id boleh tidak ada. F.S. mengembalikan jumlah buku yang sedang dipinjam anggota tersebut. */
     public int hitungBukuDipinjam(String idAnggota) {
         int jumlah = 0;

@@ -185,6 +185,41 @@ public class TransaksiTest {
             }
             return hitung;
         }
+
+        /** I.S. relasi boleh ada atau tidak. F.S. relasi pinjam tersebut dihapus dari array jika ada. */
+        @Override
+        public void hapusPinjam(String idAnggota, String kodeBuku) {
+            int idx = -1;
+            int i = 0;
+            while (i < jumlahPinjaman && idx == -1) {
+                if (pinjaman[i].getAnggota().getId().equals(idAnggota)
+                        && pinjaman[i].getBuku().getKode().equals(kodeBuku)) {
+                    idx = i;
+                }
+                i++;
+            }
+            if (idx != -1) {
+                int j = idx;
+                while (j < jumlahPinjaman - 1) {
+                    pinjaman[j] = pinjaman[j + 1];
+                    j++;
+                }
+                pinjaman[jumlahPinjaman - 1] = null;
+                jumlahPinjaman--;
+            }
+        }
+
+        /** I.S. data boleh kosong. F.S. mengembalikan salinan array semua relasi pinjaman aktif. */
+        @Override
+        public Peminjaman[] semuaPinjaman() {
+            Peminjaman[] hasil = new Peminjaman[jumlahPinjaman];
+            int i = 0;
+            while (i < jumlahPinjaman) {
+                hasil[i] = pinjaman[i];
+                i++;
+            }
+            return hasil;
+        }
     }
 
     /** I.S. sembarang. F.S. seluruh skenario uji transaksi dijalankan dan hasilnya tercetak. */
