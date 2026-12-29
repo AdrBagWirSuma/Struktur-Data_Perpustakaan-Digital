@@ -1,7 +1,9 @@
 package adt;
 
+/** ADT double linked list generik. Setiap data harus punya kunci string lewat Keyed. */
 public class DoubleLinkedList<T extends Keyed> {
 
+    /** Simpul berisi data dan penunjuk ke simpul sebelum dan sesudahnya. */
     private static class Node<E> {
         E data;
         Node<E> prev;
@@ -16,6 +18,7 @@ public class DoubleLinkedList<T extends Keyed> {
     private Node<T> tail;
     private int size;
 
+    /** I.S. list terdefinisi. F.S. data ditambahkan di akhir list. */
     public void insertLast(T data) {
         Node<T> baru = new Node<>(data);
         if (head == null) {
@@ -28,6 +31,7 @@ public class DoubleLinkedList<T extends Keyed> {
         size++;
     }
 
+    /** I.S. list boleh kosong. F.S. mengembalikan data dengan kunci tersebut, atau null jika tidak ada. */
     public T find(String key) {
         Node<T> cur = head;
         while (cur != null && !cur.data.getKey().equals(key)) {
@@ -36,6 +40,7 @@ public class DoubleLinkedList<T extends Keyed> {
         return cur == null ? null : cur.data;
     }
 
+    /** I.S. list boleh kosong. F.S. data dengan kunci tersebut dihapus. Mengembalikan true jika ada yang dihapus. */
     public boolean delete(String key) {
         Node<T> cur = head;
         while (cur != null && !cur.data.getKey().equals(key)) {
@@ -58,6 +63,7 @@ public class DoubleLinkedList<T extends Keyed> {
         return true;
     }
 
+    /** I.S. index boleh di luar batas. F.S. mengembalikan data pada index tersebut, atau null jika di luar batas. */
     public T getAt(int index) {
         Node<T> cur = head;
         int i = 0;
@@ -68,6 +74,7 @@ public class DoubleLinkedList<T extends Keyed> {
         return cur == null ? null : cur.data;
     }
 
+    /** I.S. list terdefinisi. F.S. mengembalikan jumlah data di list. */
     public int size() {
         return size;
     }
