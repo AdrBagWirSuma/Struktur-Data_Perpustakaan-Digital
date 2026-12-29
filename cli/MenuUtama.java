@@ -5,11 +5,20 @@ import java.util.Scanner;
 // Menu awal: pilih peran dan atur waktu simulasi.
 public class MenuUtama {
     private Scanner input;
+    private MenuPeminjam menuPeminjam;
+    private MenuPerpustakawan menuPerpustakawan;
     private int hariIni;
 
-    /** I.S. input terdefinisi. F.S. menu siap, hari simulasi = 1. */
+    /** I.S. input terdefinisi. F.S. menu siap tanpa submenu, hari simulasi = 1. */
     public MenuUtama(Scanner input) {
+        this(input, null, null);
+    }
+
+    /** I.S. input terdefinisi. F.S. menu siap dengan submenu peminjam dan perpustakawan, hari simulasi = 1. */
+    public MenuUtama(Scanner input, MenuPeminjam menuPeminjam, MenuPerpustakawan menuPerpustakawan) {
         this.input = input;
+        this.menuPeminjam = menuPeminjam;
+        this.menuPerpustakawan = menuPerpustakawan;
         this.hariIni = 1;
     }
 
@@ -21,8 +30,20 @@ public class MenuUtama {
             System.out.println("1. Peminjam\n2. Perpustakawan\n3. Atur hari\n0. Keluar");
             String pilih = baca("Pilih: ");
             switch (pilih) {
-                case "1" -> System.out.println("Menu peminjam belum tersedia.");
-                case "2" -> System.out.println("Menu perpustakawan belum tersedia.");
+                case "1" -> {
+                    if (menuPeminjam != null) {
+                        menuPeminjam.jalankan(hariIni);
+                    } else {
+                        System.out.println("Menu peminjam belum tersedia.");
+                    }
+                }
+                case "2" -> {
+                    if (menuPerpustakawan != null) {
+                        menuPerpustakawan.jalankan(hariIni);
+                    } else {
+                        System.out.println("Menu perpustakawan belum tersedia.");
+                    }
+                }
                 case "3" -> aturHari();
                 case "0" -> selesai = true;
                 default -> System.out.println("Pilihan tidak dikenal.");
