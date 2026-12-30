@@ -4,7 +4,6 @@ import adt.Queue;
 import entitas.Reservasi;
 import kontrak.IAntrean;
 
-/** Adaptor: IAntrean (kontrak Ketua) memakai adt.Queue. Data dari Queue (Object) diubah kembali menjadi Reservasi. */
 public class AntreanReservasi implements IAntrean {
     private final Queue antrean;
 

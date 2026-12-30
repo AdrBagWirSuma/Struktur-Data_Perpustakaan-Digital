@@ -4,11 +4,11 @@ import entitas.Anggota;
 import entitas.Buku;
 import entitas.Peminjaman;
 
-/** ADT MLL-02: parent (anggota) dan child (buku) di single linked list, relasi peminjaman di double linked list. */
 public class MLL02 {
     private final SingleLinkedList<AnggotaEntri> parent = new SingleLinkedList<>();
     private final SingleLinkedList<BukuEntri> child = new SingleLinkedList<>();
     private final DoubleLinkedList<PeminjamanEntri> relasi = new DoubleLinkedList<>();
+    private final DoubleLinkedList<PeminjamanEntri> riwayat = new DoubleLinkedList<>();
 
     /** I.S. anggota terdefinisi. F.S. anggota ditambahkan di akhir list parent. */
     public void tambahAnggota(Anggota a) {
@@ -43,34 +43,65 @@ public class MLL02 {
         return e == null ? null : e.pinjam;
     }
 
-    /** I.S. id boleh tidak ada. F.S. anggota beserta seluruh relasinya terhapus. Mengembalikan true jika anggota ada. */
+    /** I.S. id boleh tidak ada. F.S. anggota beserta seluruh relasi dan riwayatnya terhapus. Mengembalikan true jika anggota ada. */
     public boolean hapusAnggota(String id) {
         boolean ada = parent.delete(id);
-        int i = 0;
-        while (i < relasi.size()) {
-            Peminjaman p = relasi.getAt(i).pinjam;
-            if (p.getAnggota().getId().equals(id)) {
-                relasi.delete(kunci(p));
-            } else {
-                i++;
-            }
-        }
+        hapusDari(relasi, true, id);
+        hapusDari(riwayat, true, id);
         return ada;
     }
 
-    /** I.S. kode boleh tidak ada. F.S. buku beserta seluruh relasinya terhapus. Mengembalikan true jika buku ada. */
+    /** I.S. kode boleh tidak ada. F.S. buku beserta seluruh relasi dan riwayatnya terhapus. Mengembalikan true jika buku ada. */
     public boolean hapusBuku(String kode) {
         boolean ada = child.delete(kode);
+        hapusDari(relasi, false, kode);
+        hapusDari(riwayat, false, kode);
+        return ada;
+    }
+
+    /** I.S. daftar boleh kosong. F.S. setiap relasi yang cocok dengan nilai (id anggota jika dariAnggota, kode buku jika tidak) terhapus. */
+    private static void hapusDari(DoubleLinkedList<PeminjamanEntri> daftar, boolean dariAnggota, String nilai) {
         int i = 0;
-        while (i < relasi.size()) {
-            Peminjaman p = relasi.getAt(i).pinjam;
-            if (p.getBuku().getKode().equals(kode)) {
-                relasi.delete(kunci(p));
+        while (i < daftar.size()) {
+            Peminjaman p = daftar.getAt(i).pinjam;
+            String cocok = dariAnggota ? p.getAnggota().getId() : p.getBuku().getKode();
+            if (cocok.equals(nilai)) {
+                daftar.delete(kunci(p));
             } else {
                 i++;
             }
         }
-        return ada;
+    }
+
+    /** I.S. id dan kode boleh tidak ada. F.S. jika relasi ada, relasi itu dipindah dari daftar aktif ke riwayat. Mengembalikan true jika dipindah. */
+    public boolean pindahKeRiwayat(String idAnggota, String kodeBuku) {
+        Peminjaman p = cariPinjam(idAnggota, kodeBuku);
+        if (p == null) {
+            return false;
+        }
+        relasi.delete(kunci(p));
+        riwayat.insertLast(new PeminjamanEntri(p));
+        return true;
+    }
+
+    /** I.S. id boleh tidak ada. F.S. mengembalikan riwayat pinjaman anggota tersebut dalam array (bisa kosong). */
+    public Peminjaman[] riwayatAnggota(String idAnggota) {
+        int jumlah = 0;
+        for (int i = 0; i < riwayat.size(); i++) {
+            if (riwayat.getAt(i).pinjam.getAnggota().getId().equals(idAnggota)) {
+                jumlah++;
+            }
+        }
+        Peminjaman[] hasil = new Peminjaman[jumlah];
+        int n = 0;
+        for (int i = 0; i < riwayat.size(); i++) {
+            Peminjaman p = riwayat.getAt(i).pinjam;
+            if (p.getAnggota().getId().equals(idAnggota)) {
+                hasil[n] = p;
+                n++;
+            }
+        }
+        return hasil;
     }
 
     /** I.S. relasi boleh tidak ada. F.S. relasi pinjam tersebut terhapus. Mengembalikan true jika relasi ada. */
@@ -109,40 +140,11 @@ public class MLL02 {
         return jumlah;
     }
 
-    /** I.S. data boleh kosong. F.S. mencetak setiap anggota beserta judul buku yang dipinjamnya. */
-    public void tampilkanAnggota() {
-        for (int i = 0; i < parent.size(); i++) {
-            Anggota a = parent.getAt(i).anggota;
-            System.out.println(a.getId() + " " + a.getNama() + " (" + a.getJenis() + ")");
-            for (int j = 0; j < relasi.size(); j++) {
-                Peminjaman p = relasi.getAt(j).pinjam;
-                if (p.getAnggota().getId().equals(a.getId())) {
-                    System.out.println("    - " + p.getBuku().getJudul());
-                }
-            }
-        }
-    }
-
-    /** I.S. data boleh kosong. F.S. mencetak setiap buku beserta nama peminjamnya. */
-    public void tampilkanBuku() {
-        for (int i = 0; i < child.size(); i++) {
-            Buku b = child.getAt(i).buku;
-            System.out.println(b.getKode() + " " + b.getJudul() + " (eksemplar: " + b.getEksemplar() + ")");
-            for (int j = 0; j < relasi.size(); j++) {
-                Peminjaman p = relasi.getAt(j).pinjam;
-                if (p.getBuku().getKode().equals(b.getKode())) {
-                    System.out.println("    - " + p.getAnggota().getNama());
-                }
-            }
-        }
-    }
-
     /** I.S. p terdefinisi. F.S. mengembalikan kunci relasi p dengan format id|kode. */
     private static String kunci(Peminjaman p) {
         return p.getAnggota().getId() + "|" + p.getBuku().getKode();
     }
 
-    /** Pembungkus anggota agar bisa disimpan di SingleLinkedList lewat Keyed. */
     private static class AnggotaEntri implements Keyed {
         final Anggota anggota;
 
@@ -157,7 +159,6 @@ public class MLL02 {
         }
     }
 
-    /** Pembungkus buku agar bisa disimpan di SingleLinkedList lewat Keyed. */
     private static class BukuEntri implements Keyed {
         final Buku buku;
 
@@ -172,7 +173,6 @@ public class MLL02 {
         }
     }
 
-    /** Pembungkus relasi pinjam agar bisa disimpan di DoubleLinkedList lewat Keyed. */
     private static class PeminjamanEntri implements Keyed {
         final Peminjaman pinjam;
 

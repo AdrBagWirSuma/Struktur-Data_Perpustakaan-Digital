@@ -8,10 +8,6 @@ import kontrak.IAntrean;
 import kontrak.IRepositoryAnggota;
 import kontrak.IRepositoryBuku;
 
-/**
- * Transaksi pinjam, kembali, ajukan perpanjangan, cek stok, dan data pinjaman anggota.
- * Hanya bergantung pada interface di kontrak/ (Dependency Inversion).
- */
 public class PeminjamanService {
     private final IRepositoryBuku katalog;
     private final IRepositoryAnggota repoAnggota;
@@ -109,7 +105,7 @@ public class PeminjamanService {
 
     /**
      * I.S. pinjaman boleh ada atau tidak.
-     * F.S. jika ada, stok buku bertambah 1, relasi pinjam dihapus, dan pinjaman dikembalikan (untuk hitung denda);
+     * F.S. jika ada, stok buku bertambah 1, relasi pinjam dipindah ke riwayat, dan pinjaman dikembalikan (untuk hitung denda);
      *      jika tidak, null.
      */
     public Peminjaman kembalikan(String idAnggota, String kodeBuku, int hariIni) {
@@ -139,6 +135,11 @@ public class PeminjamanService {
         return pesan;
     }
 
+    /** I.S. id boleh tidak ada. F.S. mengembalikan riwayat pinjaman anggota yang sudah dikembalikan. */
+    public Peminjaman[] riwayatPinjaman(String idAnggota) {
+        return repoAnggota.riwayatAnggota(idAnggota);
+    }
+
     /**
      * I.S. data boleh kosong.
      * F.S. mengembalikan semua pinjaman milik anggota ini (array, bisa panjang 0).
@@ -163,6 +164,30 @@ public class PeminjamanService {
             if (p != null) {
                 hasil[k] = p;
                 k++;
+            }
+            i++;
+        }
+        return hasil;
+    }
+
+    /** I.S. data boleh kosong. F.S. mengembalikan seluruh pinjaman dengan perpanjangan berstatus MENUNGGU dari semua anggota. */
+    public Peminjaman[] semuaPerpanjanganMenunggu() {
+        Peminjaman[] semua = repoAnggota.semuaPinjaman();
+        int jumlah = 0;
+        int i = 0;
+        while (i < semua.length) {
+            if (semua[i].getStatus() == Peminjaman.Status.MENUNGGU) {
+                jumlah++;
+            }
+            i++;
+        }
+        Peminjaman[] hasil = new Peminjaman[jumlah];
+        int n = 0;
+        i = 0;
+        while (i < semua.length) {
+            if (semua[i].getStatus() == Peminjaman.Status.MENUNGGU) {
+                hasil[n] = semua[i];
+                n++;
             }
             i++;
         }

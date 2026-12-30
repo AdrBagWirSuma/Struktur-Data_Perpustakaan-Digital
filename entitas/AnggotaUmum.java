@@ -1,6 +1,5 @@
 package entitas;
 
-// Anggota Umum: maksimal 3 buku selama 14 hari.
 public class AnggotaUmum extends Anggota {
     /** I.S. sembarang. F.S. anggota Umum terbentuk. */
     public AnggotaUmum(String id, String nama) {

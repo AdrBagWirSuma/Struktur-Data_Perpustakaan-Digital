@@ -5,9 +5,7 @@ import entitas.Peminjaman;
 import entitas.Reservasi;
 import service.DendaService;
 
-/** Format tampilan daftar di terminal. Hanya mencetak, tidak mengubah data. */
 public final class Cetak {
-
     /** I.S. -. F.S. kelas ini tidak bisa dibuat objeknya (semua method static). */
     private Cetak() {
     }
@@ -70,6 +68,21 @@ public final class Cetak {
             int i = 0;
             while (i < daftar.length) {
                 pinjaman(daftar[i], hariIni, denda);
+                i++;
+            }
+        }
+    }
+
+    /** I.S. daftar boleh null atau kosong. F.S. riwayat pinjaman tercetak, atau pesan jika kosong. */
+    public static void riwayat(Peminjaman[] daftar) {
+        if (daftar == null || daftar.length == 0) {
+            System.out.println("(belum ada riwayat)");
+        } else {
+            int i = 0;
+            while (i < daftar.length) {
+                Peminjaman p = daftar[i];
+                System.out.println("  " + p.getBuku().getKode() + " " + p.getBuku().getJudul()
+                        + " (pinjam hari ke-" + p.getHariPinjam() + ", jatuh tempo hari ke-" + p.getJatuhTempo() + ")");
                 i++;
             }
         }

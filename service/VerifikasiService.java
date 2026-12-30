@@ -5,7 +5,6 @@ import entitas.Reservasi;
 import kontrak.IAntrean;
 import kontrak.IRepositoryAnggota;
 
-// Keputusan perpustakawan: perpanjangan dan reservasi.
 public class VerifikasiService {
     private IRepositoryAnggota repoAnggota;
     private IAntrean antrean;

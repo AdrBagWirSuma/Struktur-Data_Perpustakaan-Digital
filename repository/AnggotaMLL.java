@@ -5,7 +5,6 @@ import entitas.Anggota;
 import entitas.Peminjaman;
 import kontrak.IRepositoryAnggota;
 
-/** Adaptor yang mengimplementasikan IRepositoryAnggota dengan memakai ADT MLL02. */
 public class AnggotaMLL implements IRepositoryAnggota {
     private final MLL02 data;
 
@@ -50,10 +49,16 @@ public class AnggotaMLL implements IRepositoryAnggota {
         return data.hitungBukuDipinjam(idAnggota);
     }
 
-    /** I.S. relasi boleh ada atau tidak. F.S. relasi pinjam tersebut dihapus dari MLL02 jika ada. */
+    /** I.S. relasi boleh ada atau tidak. F.S. relasi pinjam tersebut dipindah ke riwayat jika ada. */
     @Override
     public void hapusPinjam(String idAnggota, String kodeBuku) {
-        data.hapusRelasi(idAnggota, kodeBuku);
+        data.pindahKeRiwayat(idAnggota, kodeBuku);
+    }
+
+    /** I.S. id boleh tidak ada. F.S. mengembalikan riwayat pinjaman anggota yang sudah dikembalikan. */
+    @Override
+    public Peminjaman[] riwayatAnggota(String idAnggota) {
+        return data.riwayatAnggota(idAnggota);
     }
 
     /** I.S. data boleh kosong. F.S. mengembalikan seluruh relasi pinjaman aktif. */

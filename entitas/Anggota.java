@@ -1,6 +1,5 @@
 package entitas;
 
-// Induk semua anggota. Aturan pinjam diisi oleh anak kelasnya.
 public abstract class Anggota {
     private String id;
     private String nama;

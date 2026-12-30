@@ -13,7 +13,6 @@ import service.KatalogService;
 import service.PeminjamanService;
 
 public class KatalogServiceTest {
-
     public static void main(String[] args) {
         KatalogBST katalog = new KatalogBST();
         AnggotaMLL repoAnggota = new AnggotaMLL(new MLL02());

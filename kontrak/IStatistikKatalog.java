@@ -2,7 +2,6 @@ package kontrak;
 
 import entitas.Buku;
 
-// Kontrak informasi pohon katalog.
 public interface IStatistikKatalog {
     /** I.S. pohon boleh kosong. F.S. mengembalikan jumlah node. */
     int jumlah();

@@ -7,9 +7,7 @@ import entitas.Anggota;
 import entitas.Buku;
 import entitas.Peminjaman;
 
-/** Tes unit MLL-02 tanpa JUnit. Jalankan dengan: java test.adt.MLL02Test */
 public class MLL02Test {
-
     /** I.S. -. F.S. seluruh pengecekan MLL-02 dijalankan dan hasilnya tercetak. */
     public static void main(String[] args) {
         MLL02 m = new MLL02();
@@ -35,8 +33,11 @@ public class MLL02Test {
         check("tidak sedang meminjam", m.cariPinjam("A2", "B2") == null);
         check("hitung buku dipinjam A1 = 2", m.hitungBukuDipinjam("A1") == 2);
         check("hitung peminjam B1 = 2", m.hitungPeminjam("B1") == 2);
+        check("pindah ke riwayat", m.pindahKeRiwayat("A1", "B2") && m.cariPinjam("A1", "B2") == null && m.riwayatAnggota("A1").length == 1);
+        check("riwayat tidak dihitung sebagai pinjaman aktif", m.hitungBukuDipinjam("A1") == 1);
         check("hapus relasi", m.hapusRelasi("A2", "B1") && m.cariPinjam("A2", "B1") == null);
         check("hapus anggota ikut hapus relasi", m.hapusAnggota("A1") && m.hitungBukuDipinjam("A1") == 0);
+        check("hapus anggota ikut hapus riwayat", m.riwayatAnggota("A1").length == 0);
         check("hapus buku ikut hapus relasi", m.hapusBuku("B1") && m.hitungPeminjam("B1") == 0);
         check("hapus anggota tidak ada", !m.hapusAnggota("ZZ"));
 

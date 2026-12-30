@@ -11,7 +11,6 @@ import service.KatalogService;
 import service.PeminjamanService;
 import service.ReservasiService;
 
-/** Menu anggota: hanya input dan output, semua aturan ada di service. */
 public class MenuPeminjam {
     private final InputHelper input;
     private final PeminjamanService peminjaman;

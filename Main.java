@@ -19,7 +19,6 @@ import service.PeminjamanService;
 import service.ReservasiService;
 import service.VerifikasiService;
 
-// Titik masuk program. Semua objek dirakit di sini (dependency injection).
 public class Main {
     /** I.S. program belum jalan. F.S. repository, service, dan menu dirakit lalu dijalankan sampai keluar. */
     public static void main(String[] args) {

@@ -2,7 +2,6 @@ package test.adt;
 
 import adt.Queue;
 
-/** Tes unit antrean tanpa JUnit. */
 public class QueueTest {
     public static void main(String[] args) {
         Queue q = new Queue();

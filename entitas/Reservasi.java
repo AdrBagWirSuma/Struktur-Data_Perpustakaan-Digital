@@ -1,6 +1,5 @@
 package entitas;
 
-// Satu elemen antrean reservasi.
 public class Reservasi {
     private Anggota anggota;
     private Buku buku;

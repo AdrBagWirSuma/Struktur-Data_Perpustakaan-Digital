@@ -12,7 +12,6 @@ import service.PeminjamanService;
 import service.ReservasiService;
 import service.VerifikasiService;
 
-/** Menu perpustakawan: hanya input dan output, semua aturan ada di service. */
 public class MenuPerpustakawan {
     private final InputHelper input;
     private final VerifikasiService verifikasi;
@@ -42,7 +41,7 @@ public class MenuPerpustakawan {
             tampilkanMenu();
             pilih = input.bacaAngka("Pilih: ", 0, 5);
             if (pilih == 1) {
-                verifikasiPerpanjangan();
+                verifikasiPerpanjangan(hari);
             } else if (pilih == 2) {
                 prosesReservasi(hari);
             } else if (pilih == 3) {
@@ -66,24 +65,36 @@ public class MenuPerpustakawan {
         System.out.println("0. Kembali");
     }
 
-    /** I.S. -. F.S. pengajuan perpanjangan anggota disetujui/ditolak lewat VerifikasiService, atau tidak berubah. */
-    private void verifikasiPerpanjangan() {
-        String id = input.baca("ID anggota: ");
-        Peminjaman[] daftar = peminjaman.perpanjanganMenunggu(id);
-        if (daftar.length == 0) {
-            System.out.println("(tidak ada permintaan perpanjangan untuk anggota ini)");
+    /** I.S. hari terdefinisi. F.S. semua permintaan perpanjangan yang menunggu tercetak; perpustakawan lalu memproses satu permintaan atau membatalkan. */
+    private void verifikasiPerpanjangan(int hari) {
+        Peminjaman[] menunggu = peminjaman.semuaPerpanjanganMenunggu();
+        if (menunggu.length == 0) {
+            System.out.println("(tidak ada permintaan perpanjangan yang menunggu)");
         } else {
-            Cetak.daftarPinjaman(daftar, 0, denda);
-            String kode = input.baca("Kode buku yang diproses: ");
-            String ans = input.baca("Setujui (s) / tolak (t) / batal (Enter): ").toLowerCase();
-            if (ans.equals("s") || ans.equals("t")) {
-                boolean ada = verifikasi.verifikasiPerpanjangan(id, kode, ans.equals("s"));
-                if (!ada) {
-                    System.out.println("Tidak ada permintaan MENUNGGU untuk buku itu.");
-                } else if (ans.equals("s")) {
-                    System.out.println("Disetujui. Jatuh tempo diperpanjang 7 hari.");
-                } else {
-                    System.out.println("Ditolak.");
+            System.out.println("Permintaan perpanjangan yang menunggu:");
+            int i = 0;
+            while (i < menunggu.length) {
+                System.out.print(menunggu[i].getAnggota().getId() + " " + menunggu[i].getAnggota().getNama() + ": ");
+                Cetak.pinjaman(menunggu[i], hari, denda);
+                i++;
+            }
+            String id = input.baca("ID anggota: ");
+            Peminjaman[] daftar = peminjaman.perpanjanganMenunggu(id);
+            if (daftar.length == 0) {
+                System.out.println("(tidak ada permintaan perpanjangan untuk anggota ini)");
+            } else {
+                Cetak.daftarPinjaman(daftar, hari, denda);
+                String kode = input.baca("Kode buku yang diproses: ");
+                String ans = input.baca("Setujui (s) / tolak (t) / batal (Enter): ").toLowerCase();
+                if (ans.equals("s") || ans.equals("t")) {
+                    boolean ada = verifikasi.verifikasiPerpanjangan(id, kode, ans.equals("s"));
+                    if (!ada) {
+                        System.out.println("Tidak ada permintaan MENUNGGU untuk buku itu.");
+                    } else if (ans.equals("s")) {
+                        System.out.println("Disetujui. Jatuh tempo diperpanjang 7 hari.");
+                    } else {
+                        System.out.println("Ditolak.");
+                    }
                 }
             }
         }
@@ -135,6 +146,8 @@ public class MenuPerpustakawan {
             System.out.println(a.getId() + " - " + a.getNama() + " (" + a.getJenis()
                     + ", maks " + a.getBatasPinjam() + " buku, " + a.getLamaPinjam() + " hari)");
             Cetak.daftarPinjaman(peminjaman.pinjamanAnggota(id), hari, denda);
+            System.out.println("Riwayat pengembalian:");
+            Cetak.riwayat(peminjaman.riwayatPinjaman(id));
         }
     }
 
