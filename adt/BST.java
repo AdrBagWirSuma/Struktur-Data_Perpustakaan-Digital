@@ -1,10 +1,8 @@
-
 package adt;
 
 import entitas.Buku;
 
 public class BST {
-
     private static class Node {
         Buku info;
         Node left;
@@ -23,7 +21,6 @@ public class BST {
         root = null;
     }
 
-    // Menambahkan buku ke BST
     public boolean insert(Buku buku) {
         boolean[] berhasil = {false};
 
@@ -53,7 +50,6 @@ public class BST {
         return node;
     }
 
-    // Mencari buku berdasarkan kode
     public Buku search(String kode) {
         return searchRec(root, kode);
     }
@@ -77,7 +73,6 @@ public class BST {
         return hasil;
     }
 
-    // Menghapus buku berdasarkan kode
     public boolean delete(String kode) {
         boolean[] berhasil = {false};
 
@@ -100,20 +95,16 @@ public class BST {
         if (perbandingan < 0) {
             node.left = deleteRec(
                     node.left, kode, berhasil);
-
         } else if (perbandingan > 0) {
             node.right = deleteRec(
                     node.right, kode, berhasil);
-
         } else {
             berhasil[0] = true;
 
-            // Kasus 1: Node tidak memiliki anak
             if (node.left == null && node.right == null) {
                 return null;
             }
 
-            // Kasus 2: Node memiliki satu anak
             if (node.left == null) {
                 return node.right;
             }
@@ -122,7 +113,6 @@ public class BST {
                 return node.left;
             }
 
-            // Kasus 3: Node memiliki dua anak
             Node pengganti = findMinNode(node.right);
 
             node.info = pengganti.info;
@@ -137,7 +127,6 @@ public class BST {
         return node;
     }
 
-    // Mencari node dengan kode terkecil
     private Node findMinNode(Node node) {
         Node hasil = node;
 
@@ -150,7 +139,6 @@ public class BST {
         return hasil;
     }
 
-    // Mengambil buku dengan kode terkecil
     public Buku minimum() {
         Node node = findMinNode(root);
         Buku hasil = null;
@@ -162,7 +150,6 @@ public class BST {
         return hasil;
     }
 
-    // Mengambil buku dengan kode terbesar
     public Buku maksimum() {
         Node node = root;
 
@@ -181,7 +168,6 @@ public class BST {
         return hasil;
     }
 
-    // Menghitung tinggi pohon
     public int tinggi() {
         return tinggiRec(root);
     }
@@ -199,7 +185,6 @@ public class BST {
         return hasil;
     }
 
-    // Menghitung jumlah node
     public int jumlahNode() {
         return jumlahNodeRec(root);
     }
@@ -216,7 +201,6 @@ public class BST {
         return hasil;
     }
 
-    // Traversal In-Order
     public Buku[] inOrder() {
         Buku[] hasil = new Buku[jumlahNode()];
         int[] indeks = {0};
@@ -238,7 +222,6 @@ public class BST {
         }
     }
 
-    // Traversal Pre-Order
     public Buku[] preOrder() {
         Buku[] hasil = new Buku[jumlahNode()];
         int[] indeks = {0};
@@ -259,7 +242,6 @@ public class BST {
         }
     }
 
-    // Traversal Post-Order
     public Buku[] postOrder() {
         Buku[] hasil = new Buku[jumlahNode()];
         int[] indeks = {0};

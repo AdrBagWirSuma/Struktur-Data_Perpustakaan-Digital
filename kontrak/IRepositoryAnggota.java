@@ -3,7 +3,6 @@ package kontrak;
 import entitas.Anggota;
 import entitas.Peminjaman;
 
-// Kontrak data anggota dan relasi pinjamnya.
 public interface IRepositoryAnggota {
     /** I.S. ID belum ada. F.S. anggota tersimpan. */
     void tambah(Anggota anggota);

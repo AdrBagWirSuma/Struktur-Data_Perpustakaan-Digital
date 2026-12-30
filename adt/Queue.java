@@ -1,8 +1,6 @@
 package adt;
 
-/** Antrean FIFO berbasis linked list (head = depan, tail = belakang). Data disimpan sebagai Object. */
 public class Queue {
-    /** Node dibuat static karena tidak perlu mengakses field milik objek Queue. */
     private static class Node {
         Object data;
         Node next;

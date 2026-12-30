@@ -12,7 +12,6 @@ import service.PeminjamanService;
 import service.ReservasiService;
 import service.VerifikasiService;
 
-/** Menu perpustakawan: hanya input dan output, semua aturan ada di service. */
 public class MenuPerpustakawan {
     private final InputHelper input;
     private final VerifikasiService verifikasi;

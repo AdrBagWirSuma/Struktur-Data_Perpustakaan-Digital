@@ -1,9 +1,6 @@
 package adt;
 
-/** ADT single linked list generik. Setiap data harus punya kunci string lewat Keyed. */
 public class SingleLinkedList<T extends Keyed> {
-
-    /** Simpul berisi data dan penunjuk ke simpul berikutnya. */
     private static class Node<E> {
         E data;
         Node<E> next;

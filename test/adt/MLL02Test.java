@@ -7,9 +7,7 @@ import entitas.Anggota;
 import entitas.Buku;
 import entitas.Peminjaman;
 
-/** Tes unit MLL-02 tanpa JUnit. Jalankan dengan: java test.adt.MLL02Test */
 public class MLL02Test {
-
     /** I.S. -. F.S. seluruh pengecekan MLL-02 dijalankan dan hasilnya tercetak. */
     public static void main(String[] args) {
         MLL02 m = new MLL02();

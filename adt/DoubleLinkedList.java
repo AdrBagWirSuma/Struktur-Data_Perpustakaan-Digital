@@ -1,9 +1,6 @@
 package adt;
 
-/** ADT double linked list generik. Setiap data harus punya kunci string lewat Keyed. */
 public class DoubleLinkedList<T extends Keyed> {
-
-    /** Simpul berisi data dan penunjuk ke simpul sebelum dan sesudahnya. */
     private static class Node<E> {
         E data;
         Node<E> prev;

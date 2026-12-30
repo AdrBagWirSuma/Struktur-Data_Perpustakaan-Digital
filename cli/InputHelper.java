@@ -2,7 +2,6 @@ package cli;
 
 import java.util.Scanner;
 
-/** Pembungkus Scanner dan validasi input. Tidak berisi aturan bisnis. */
 public class InputHelper {
     private final Scanner input;
 

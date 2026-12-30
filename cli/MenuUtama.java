@@ -2,7 +2,6 @@ package cli;
 
 import java.util.Scanner;
 
-// Menu awal: pilih peran dan atur waktu simulasi.
 public class MenuUtama {
     private Scanner input;
     private MenuPeminjam menuPeminjam;

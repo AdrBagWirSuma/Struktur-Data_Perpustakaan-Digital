@@ -1,6 +1,5 @@
 package entitas;
 
-// Isi satu node relasi: siapa meminjam buku apa. Tanggal berupa nomor hari.
 public class Peminjaman {
     public enum Status { BELUM_DIAJUKAN, MENUNGGU, DISETUJUI, DITOLAK }
 
@@ -8,7 +7,7 @@ public class Peminjaman {
     private Buku buku;
     private int hariPinjam;
     private int jatuhTempo;
-    private Status status;   // status perpanjangan
+    private Status status;
 
     /** I.S. anggota dan buku terdefinisi. F.S. jatuh tempo = hari pinjam + lama pinjam. */
     public Peminjaman(Anggota anggota, Buku buku, int hariPinjam) {

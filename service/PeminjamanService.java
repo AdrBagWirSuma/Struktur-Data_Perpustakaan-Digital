@@ -8,10 +8,6 @@ import kontrak.IAntrean;
 import kontrak.IRepositoryAnggota;
 import kontrak.IRepositoryBuku;
 
-/**
- * Transaksi pinjam, kembali, ajukan perpanjangan, cek stok, dan data pinjaman anggota.
- * Hanya bergantung pada interface di kontrak/ (Dependency Inversion).
- */
 public class PeminjamanService {
     private final IRepositoryBuku katalog;
     private final IRepositoryAnggota repoAnggota;

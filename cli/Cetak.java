@@ -5,9 +5,7 @@ import entitas.Peminjaman;
 import entitas.Reservasi;
 import service.DendaService;
 
-/** Format tampilan daftar di terminal. Hanya mencetak, tidak mengubah data. */
 public final class Cetak {
-
     /** I.S. -. F.S. kelas ini tidak bisa dibuat objeknya (semua method static). */
     private Cetak() {
     }

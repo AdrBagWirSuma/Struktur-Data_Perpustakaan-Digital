@@ -1,13 +1,12 @@
 package entitas;
 
-// Data satu judul buku.
 public class Buku {
     private String kode;
     private String judul;
     private String penulis;
-    private int eksemplar;   // jumlah buku yang dimiliki
-    private int tersedia;    // jumlah yang masih di rak
-    private int frekuensi;   // berapa kali dipinjam
+    private int eksemplar;
+    private int tersedia;
+    private int frekuensi;
 
     /** I.S. eksemplar >= 0. F.S. buku terbentuk, semua eksemplar tersedia. */
     public Buku(String kode, String judul, String penulis, int eksemplar) {

@@ -5,7 +5,6 @@ import entitas.Anggota;
 import entitas.Peminjaman;
 import kontrak.IRepositoryAnggota;
 
-/** Adaptor yang mengimplementasikan IRepositoryAnggota dengan memakai ADT MLL02. */
 public class AnggotaMLL implements IRepositoryAnggota {
     private final MLL02 data;
 

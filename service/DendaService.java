@@ -4,7 +4,6 @@ import entitas.Peminjaman;
 import java.util.Arrays;
 import kontrak.IRepositoryAnggota;
 
-// Tugasnya menghitung keterlambatan, denda, dan daftar pinjaman yang terlambat.
 public class DendaService {
     private final IRepositoryAnggota repoAnggota;
 

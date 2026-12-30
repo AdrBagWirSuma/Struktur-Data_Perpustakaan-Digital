@@ -7,10 +7,6 @@ import kontrak.IAntrean;
 import kontrak.IRepositoryAnggota;
 import kontrak.IRepositoryBuku;
 
-/**
- * Mengatur pendaftaran antrean reservasi.
- * Persetujuan dan penolakan reservasi ada di VerifikasiService (tugas Ketua).
- */
 public class ReservasiService {
     private final IAntrean antrean;
     private final IRepositoryBuku katalog;

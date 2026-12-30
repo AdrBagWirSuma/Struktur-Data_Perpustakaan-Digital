@@ -2,7 +2,6 @@ package kontrak;
 
 import entitas.Buku;
 
-// Kontrak penyimpanan buku.
 public interface IRepositoryBuku {
     /** I.S. kode belum ada. F.S. buku tersimpan. */
     void tambah(Buku buku);

@@ -1,6 +1,5 @@
 package entitas;
 
-// Anggota Premium: maksimal 5 buku selama 21 hari.
 public class AnggotaPremium extends Anggota {
     /** I.S. sembarang. F.S. anggota Premium terbentuk. */
     public AnggotaPremium(String id, String nama) {

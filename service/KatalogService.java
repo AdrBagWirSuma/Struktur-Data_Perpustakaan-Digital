@@ -5,10 +5,6 @@ import java.util.Arrays;
 import kontrak.IRepositoryAnggota;
 import kontrak.IRepositoryBuku;
 
-/**
- * Rekomendasi buku dengan penulis sama dan buku terfavorit.
- * Hanya bergantung pada interface di kontrak/ (Dependency Inversion).
- */
 public class KatalogService {
     private final IRepositoryBuku katalog;
     private final IRepositoryAnggota repoAnggota;

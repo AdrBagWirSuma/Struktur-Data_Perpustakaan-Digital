@@ -4,10 +4,6 @@ import entitas.Anggota;
 import entitas.Buku;
 import entitas.Peminjaman;
 
-/**
- * ADT MLL-02: parent (anggota) dan child (buku) di single linked list, relasi aktif dan riwayat di double linked list.
- * Child list disediakan sesuai syarat MLL-02. Data buku yang dipakai aplikasi tetap di katalog BST (KatalogBST).
- */
 public class MLL02 {
     private final SingleLinkedList<AnggotaEntri> parent = new SingleLinkedList<>();
     private final SingleLinkedList<BukuEntri> child = new SingleLinkedList<>();
@@ -149,7 +145,6 @@ public class MLL02 {
         return p.getAnggota().getId() + "|" + p.getBuku().getKode();
     }
 
-    /** Pembungkus anggota agar bisa disimpan di SingleLinkedList lewat Keyed. */
     private static class AnggotaEntri implements Keyed {
         final Anggota anggota;
 
@@ -164,7 +159,6 @@ public class MLL02 {
         }
     }
 
-    /** Pembungkus buku agar bisa disimpan di SingleLinkedList lewat Keyed. */
     private static class BukuEntri implements Keyed {
         final Buku buku;
 
@@ -179,7 +173,6 @@ public class MLL02 {
         }
     }
 
-    /** Pembungkus relasi pinjam agar bisa disimpan di DoubleLinkedList lewat Keyed. */
     private static class PeminjamanEntri implements Keyed {
         final Peminjaman pinjam;
 

@@ -16,10 +16,7 @@ import service.PeminjamanService;
 import service.ReservasiService;
 import service.VerifikasiService;
 
-/** Tes unit transaksi (PeminjamanService dan ReservasiService) tanpa JUnit. */
 public class TransaksiTest {
-
-    /** Stub IRepositoryBuku berbasis array untuk pengujian unit tanpa bergantung pada BST. */
     private static class StubKatalog implements IRepositoryBuku {
         private Buku[] data;
         private int jumlah;
@@ -88,7 +85,6 @@ public class TransaksiTest {
         }
     }
 
-    /** Stub IRepositoryAnggota berbasis array untuk pengujian unit tanpa bergantung pada MLL02. */
     private static class StubAnggota implements IRepositoryAnggota {
         private Anggota[] anggota;
         private int jumlahAnggota;
@@ -248,7 +244,6 @@ public class TransaksiTest {
         VerifikasiService vs = new VerifikasiService(repoAnggota, antrean);
         DendaService ds = new DendaService();
 
-        // 1. Pinjam buku normal & validasi
         check(ps.pinjam("A1", "B1", 1).equals(Hasil.SUKSES), "A1 berhasil pinjam B1");
         check(katalog.cari("B1").getTersedia() == 0, "stok B1 menjadi 0");
         check(!ps.pinjam("A1", "B1", 1).equals(Hasil.SUKSES), "A1 tidak boleh pinjam B1 dua kali");
@@ -256,20 +251,17 @@ public class TransaksiTest {
         check(!ps.pinjam("A99", "B2", 1).equals(Hasil.SUKSES), "anggota tidak terdaftar ditolak");
         check(!ps.pinjam("A1", "B99", 1).equals(Hasil.SUKSES), "buku tidak ditemukan ditolak");
 
-        // 2. Cek batas pinjam AnggotaUmum (maks 3 buku)
         check(ps.pinjam("A1", "B2", 1).equals(Hasil.SUKSES), "A1 pinjam buku ke-2 (B2)");
         check(ps.pinjam("A1", "B3", 1).equals(Hasil.SUKSES), "A1 pinjam buku ke-3 (B3)");
         check(!ps.pinjam("A1", "B4", 1).equals(Hasil.SUKSES), "A1 ditolak saat melebihi batas 3 buku");
         check(ps.pinjamanAnggota("A1").length == 3, "pinjamanAnggota A1 mengembalikan 3 pinjaman");
 
-        // 3. Antrean reservasi
         check(!rs.daftar("A2", "B2", 1).equals(Hasil.SUKSES), "tidak boleh antre buku yang masih tersedia");
         check(!rs.daftar("A1", "B1", 1).equals(Hasil.SUKSES), "peminjam B1 tidak boleh ikut antre B1");
         check(rs.daftar("A2", "B1", 2).equals(Hasil.SUKSES), "A2 berhasil masuk antrean B1");
         check(rs.lihatDepan() != null && rs.lihatDepan().getAnggota().getId().equals("A2"),
                 "antrean terdepan adalah A2");
 
-        // 4. Ajukan dan verifikasi perpanjangan
         check(ps.ajukanPerpanjangan("A1", "B1").equals(Hasil.SUKSES), "A1 ajukan perpanjangan B1");
         check(!ps.ajukanPerpanjangan("A1", "B1").equals(Hasil.SUKSES), "pengajuan perpanjangan kedua ditolak");
         check(ps.perpanjanganMenunggu("A1").length == 1, "ada 1 perpanjangan menunggu milik A1");
@@ -277,7 +269,6 @@ public class TransaksiTest {
         check(vs.verifikasiPerpanjangan("A1", "B1", true), "VerifikasiService menyetujui perpanjangan A1");
         check(repoAnggota.cariPinjam("A1", "B1").getJatuhTempo() == 22, "jatuh tempo B1 = 1 + 14 + 7 = 22");
 
-        // 5. Pengembalian, denda, dan prioritas antrean
         Peminjaman kembali = ps.kembalikan("A1", "B1", 25);
         check(kembali != null, "A1 mengembalikan B1");
         check(katalog.cari("B1").getTersedia() == 1, "stok B1 kembali menjadi 1");
@@ -285,7 +276,6 @@ public class TransaksiTest {
         check(!ps.pinjam("A3", "B1", 25).equals(Hasil.SUKSES),
                 "A3 ditolak karena B1 diprioritaskan untuk antrean terdepan (A2)");
 
-        // 6. Persetujuan reservasi dan langsung pinjam
         Reservasi disetujui = vs.setujuiReservasi();
         check(disetujui != null && disetujui.getAnggota().getId().equals("A2"),
                 "VerifikasiService menyetujui reservasi A2");
