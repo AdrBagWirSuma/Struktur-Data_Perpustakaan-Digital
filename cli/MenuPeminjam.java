@@ -134,24 +134,53 @@ public class MenuPeminjam {
         }
     }
 
-    /** I.S. id terdefinisi. F.S. hasil pencarian judul/penulis atau rekomendasi tercetak. */
+    /** I.S. id terdefinisi. F.S. hasil pencarian judul/penulis atau rekomendasi tercetak sampai memilih 0. */
     private void cariDanRekomendasi(String id) {
-        System.out.println("1. Cari judul  2. Cari penulis  3. Rekomendasi & terfavorit");
-        int sub = input.bacaAngka("Pilih: ", 1, 3);
-        if (sub == 1) {
-            String judul = input.baca("Kata kunci judul: ");
-            Cetak.daftarBuku(katalog.cariJudul(judul));
-        } else if (sub == 2) {
-            String penulis = input.baca("Kata kunci penulis: ");
-            Cetak.daftarBuku(katalog.cariPenulis(penulis));
-        } else {
-            String kode = input.baca("Kode buku acuan: ");
-            System.out.println("Rekomendasi (penulis sama, belum Anda pinjam):");
-            Cetak.daftarBuku(katalogService.rekomendasi(kode, id));
-            Buku favorit = katalogService.bukuTerfavorit();
-            if (favorit != null) {
-                System.out.println("Paling sering dipinjam: " + favorit.getJudul()
-                        + " (" + favorit.getFrekuensi() + "x)");
+        int sub = -1;
+        while (sub != 0) {
+            System.out.println("\n-- Cari & Rekomendasi --");
+            System.out.println("1. Cari judul  2. Cari penulis  3. Rekomendasi buku  0. Kembali");
+            sub = input.bacaAngka("Pilih: ", 0, 3);
+            if (sub == 1) {
+                String judul = input.baca("Kata kunci judul: ");
+                Cetak.daftarBuku(katalog.cariJudul(judul));
+            } else if (sub == 2) {
+                String penulis = input.baca("Kata kunci penulis: ");
+                Cetak.daftarBuku(katalog.cariPenulis(penulis));
+            } else if (sub == 3) {
+                menuRekomendasi(id);
+            }
+        }
+    }
+
+    /** I.S. id terdefinisi. F.S. rekomendasi berdasarkan penulis sama atau buku paling sering dipinjam tercetak sampai memilih 0. */
+    private void menuRekomendasi(String id) {
+        int pilihRek = -1;
+        while (pilihRek != 0) {
+            System.out.println("\n-- Rekomendasi Buku --");
+            System.out.println("1. Dari penulis yang sama (kode buku / nama penulis)");
+            System.out.println("2. Buku paling sering dipinjam");
+            System.out.println("0. Kembali");
+            pilihRek = input.bacaAngka("Pilih: ", 0, 2);
+            if (pilihRek == 1) {
+                String masukan = input.baca("Masukkan kode buku acuan atau nama penulis: ");
+                Buku acuan = katalog.cari(masukan);
+                if (acuan != null) {
+                    System.out.println("Rekomendasi dari penulis yang sama (" + acuan.getPenulis() + "):");
+                    Cetak.daftarBuku(katalogService.rekomendasi(masukan, id));
+                } else {
+                    System.out.println("Rekomendasi buku dari penulis \"" + masukan + "\" (belum Anda pinjam):");
+                    Cetak.daftarBuku(katalogService.rekomendasiPenulis(masukan, id));
+                }
+            } else if (pilihRek == 2) {
+                Buku favorit = katalogService.bukuTerfavorit();
+                if (favorit == null || favorit.getFrekuensi() == 0) {
+                    System.out.println("Belum ada buku yang pernah dipinjam.");
+                } else {
+                    System.out.println("Buku paling sering dipinjam:");
+                    Cetak.buku(favorit);
+                    System.out.println("Dipinjam sebanyak " + favorit.getFrekuensi() + " kali.");
+                }
             }
         }
     }

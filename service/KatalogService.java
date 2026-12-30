@@ -40,22 +40,44 @@ public class KatalogService {
      */
     public Buku[] rekomendasi(String kodeAsal, String idAnggota) {
         Buku asal = katalog.cari(kodeAsal);
+        if (asal == null) {
+            return new Buku[0];
+        }
+        return filterRekomendasi(asal.getPenulis(), asal.getKode(), idAnggota, false);
+    }
+
+    /**
+     * I.S. namaPenulis dan idAnggota terdefinisi.
+     * F.S. mengembalikan buku dari penulis tersebut (pencocokan sebagian, abaikan huruf besar/kecil)
+     *      yang belum sedang dipinjam anggota tersebut.
+     */
+    public Buku[] rekomendasiPenulis(String namaPenulis, String idAnggota) {
+        if (namaPenulis == null || namaPenulis.trim().isEmpty()) {
+            return new Buku[0];
+        }
+        return filterRekomendasi(namaPenulis.trim(), null, idAnggota, true);
+    }
+
+    /** I.S. targetPenulis terdefinisi. F.S. mengembalikan daftar buku cocok yang belum dipinjam anggota. */
+    private Buku[] filterRekomendasi(String targetPenulis, String kodeKecuali,
+                                       String idAnggota, boolean cocokSebagian) {
         Buku[] semua = katalog.semua();
         Buku[] hasil = new Buku[semua.length];
         int n = 0;
-        if (asal != null) {
-            int i = 0;
-            while (i < semua.length) {
-                Buku b = semua[i];
-                boolean bukanAsal = !b.getKode().equals(asal.getKode());
-                boolean penulisSama = b.getPenulis().equalsIgnoreCase(asal.getPenulis());
-                boolean belumDipinjam = repoAnggota.cariPinjam(idAnggota, b.getKode()) == null;
-                if (bukanAsal && penulisSama && belumDipinjam) {
-                    hasil[n] = b;
-                    n++;
-                }
-                i++;
+        String kata = targetPenulis.toLowerCase();
+        int i = 0;
+        while (i < semua.length) {
+            Buku b = semua[i];
+            boolean bukanAsal = kodeKecuali == null || !b.getKode().equals(kodeKecuali);
+            boolean penulisCocok = cocokSebagian
+                    ? b.getPenulis().toLowerCase().contains(kata)
+                    : b.getPenulis().equalsIgnoreCase(targetPenulis);
+            boolean belumDipinjam = repoAnggota.cariPinjam(idAnggota, b.getKode()) == null;
+            if (bukanAsal && penulisCocok && belumDipinjam) {
+                hasil[n] = b;
+                n++;
             }
+            i++;
         }
         return Arrays.copyOf(hasil, n);
     }

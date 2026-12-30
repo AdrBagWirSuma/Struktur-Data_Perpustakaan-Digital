@@ -42,6 +42,8 @@ public class KatalogServiceTest {
         check("rekomendasi B1 untuk A2 = [B3]", rekA2.length == 1 && rekA2[0] == b3);
         check("rekomendasi B1 untuk A1 kosong (B3 sudah dipinjam)", service.rekomendasi("B1", "A1").length == 0);
         check("rekomendasi buku tidak ada kosong", service.rekomendasi("XX", "A2").length == 0);
+        Buku[] rekPenulisA2 = service.rekomendasiPenulis("wirth", "A2");
+        check("rekomendasi penulis Wirth untuk A2 = [B3]", rekPenulisA2.length == 1 && rekPenulisA2[0] == b3);
 
         System.out.println("Semua uji KatalogService lulus.");
     }
