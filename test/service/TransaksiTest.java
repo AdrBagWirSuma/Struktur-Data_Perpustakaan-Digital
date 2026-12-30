@@ -209,6 +209,12 @@ public class TransaksiTest {
             }
         }
 
+        /** I.S. id boleh tidak ada. F.S. mengembalikan array kosong (stub tidak menyimpan riwayat). */
+        @Override
+        public Peminjaman[] riwayatAnggota(String idAnggota) {
+            return new Peminjaman[0];
+        }
+
         /** I.S. data boleh kosong. F.S. mengembalikan salinan array semua relasi pinjaman aktif. */
         @Override
         public Peminjaman[] semuaPinjaman() {
@@ -267,6 +273,7 @@ public class TransaksiTest {
         check(ps.ajukanPerpanjangan("A1", "B1").equals(Hasil.SUKSES), "A1 ajukan perpanjangan B1");
         check(!ps.ajukanPerpanjangan("A1", "B1").equals(Hasil.SUKSES), "pengajuan perpanjangan kedua ditolak");
         check(ps.perpanjanganMenunggu("A1").length == 1, "ada 1 perpanjangan menunggu milik A1");
+        check(ps.semuaPerpanjanganMenunggu().length == 1, "daftar semua perpanjangan menunggu berisi 1");
         check(vs.verifikasiPerpanjangan("A1", "B1", true), "VerifikasiService menyetujui perpanjangan A1");
         check(repoAnggota.cariPinjam("A1", "B1").getJatuhTempo() == 22, "jatuh tempo B1 = 1 + 14 + 7 = 22");
 
