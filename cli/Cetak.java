@@ -75,6 +75,21 @@ public final class Cetak {
         }
     }
 
+    /** I.S. daftar boleh null atau kosong. F.S. riwayat pinjaman tercetak, atau pesan jika kosong. */
+    public static void riwayat(Peminjaman[] daftar) {
+        if (daftar == null || daftar.length == 0) {
+            System.out.println("(belum ada riwayat)");
+        } else {
+            int i = 0;
+            while (i < daftar.length) {
+                Peminjaman p = daftar[i];
+                System.out.println("  " + p.getBuku().getKode() + " " + p.getBuku().getJudul()
+                        + " (pinjam hari ke-" + p.getHariPinjam() + ", jatuh tempo hari ke-" + p.getJatuhTempo() + ")");
+                i++;
+            }
+        }
+    }
+
     /** I.S. r boleh null. F.S. data reservasi tercetak, atau pesan jika null. */
     public static void reservasi(Reservasi r) {
         if (r == null) {
